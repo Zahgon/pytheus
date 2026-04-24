@@ -46,68 +46,7 @@ class PytheusMiddlewareASGI:
             status_code: Optional[str]
 
             async def observed_send(event: Dict[str, Any]):  # type: ignore
-                nonlocal status_code
-                method = scope["method"]
-
-                # get the generic route to reduce cardinality
-                # for example from `/item/5` -> retrieves `/item/{item_id}`
-
-                # `route` is added to the scope specifically by FastAPI, this won't be available
-                # in other frameworks but it will be fine like this for now
-                if "route" in scope:
-                    route = scope["route"].path
-                else:
-                    # if it is not present, in FastAPI it means it is a 404
-                    route = "404"
-
-                if event["type"] == "http.response.start":
-                    status_code = event["status"]
-                    labels = {
-                        "method": method,
-                        "route": route,
-                        "status_code": str(status_code),
-                    }
-
-                    # observe response size if we have a `content-length`
-                    for name, value in event["headers"]:
-                        if name.lower() == b"content-length":
-                            try:
-                                response_size = float(value)
-                                self.http_response_size_bytes.labels(labels).observe(  # type:ignore
-                                    response_size
-                                )
-                            except ValueError:
-                                pass
-
-                    # observe request size if we have a `content-length`
-                    for name, value in scope["headers"]:
-                        if name.lower() == b"content-length":
-                            try:
-                                request_size = float(value)
-                                self.http_request_size_bytes.labels(labels).observe(  # type: ignore
-                                    request_size
-                                )
-                            except ValueError:
-                                pass
-
-                    return await send(event)
-                elif event["type"] == "http.response.body":
-                    result = await send(event)
-                    if not event.get("more_body"):
-                        request_duration = time.perf_counter() - start_request_duration
-
-                        labels = {
-                            "method": method,
-                            "route": route,
-                            "status_code": str(status_code),
-                        }
-                        self.http_request_duration_seconds.labels(labels).observe(  # type: ignore
-                            request_duration
-                        )
-
-                    return result
-                else:
-                    return await send(event)
+                pass
 
             return await self.app(scope, receive, observed_send)
         else:

@@ -55,7 +55,7 @@ class CustomCollector(Collector):
 
     @property
     def name(self) -> str:
-        return str.lower(self.__class__.__name__)
+        pass
 
     # overriding the Collector protocol it requires to be writeable so we have this dummy setter
     @name.setter
@@ -112,13 +112,7 @@ class _MetricCollector(Generic[T]):
         Validates label names according to the regex.
         Labels starting with `__` are reserved for internal use by Prometheus.
         """
-        for label in labels:
-            if label.startswith("__") or label_name_re.fullmatch(label) is None:
-                raise LabelValidationException(f"Invalid label name: {label}")
-            if metric_type == MetricType.HISTOGRAM and label == "le":
-                raise LabelValidationException(f"Invalid label name for Histogram: {label}")
-            elif metric_type == MetricType.SUMMARY and label == "quantile":
-                raise LabelValidationException(f"Invalid label name for Summary: {label}")
+        pass
 
     def _validate_labels(self, labels: Labels) -> None:
         """
@@ -189,30 +183,7 @@ class _Metric:
             self._metric_value_backend = get_backend(self)
 
     def _check_can_observe(self) -> bool:
-        if not self._collector._required_labels:
-            return True
-
-        required_labels_count = len(self._collector._required_labels)
-        if (
-            self._collector._default_labels_count
-            and self._collector._default_labels_count == required_labels_count
-        ):
-            return True
-
-        if not self._labels:
-            return False
-
-        if self._collector._default_labels:
-            default_labels = self._collector._default_labels.copy()
-            default_labels.update(self._labels)
-            labels_count = len(default_labels)
-        else:
-            labels_count = len(self._labels)
-
-        if labels_count != required_labels_count:
-            return False
-
-        return True
+        pass
 
     def _raise_if_cannot_observe(self) -> None:
         """Raise if the metric cannot be observed, for example if labels values are missing."""
@@ -281,9 +252,7 @@ class _Metric:
 
     def _get_sample(self) -> Sample:
         """Get a Sample for testing. Each metric type will need to define its own."""
-        self._raise_if_cannot_observe()
-        sample = Sample("", self._labels, 0)
-        return self._add_default_labels_to_sample(sample)
+        pass
 
     def _add_default_labels_to_sample(self, sample: Sample) -> Sample:
         """Adds default labels if available to a sample."""
@@ -323,15 +292,7 @@ class Counter(_Metric):
         Will count and reraise raised exceptions.
         It is possibly to specify which exceptions to track.
         """
-        self._raise_if_cannot_observe()
-        if exceptions is None:
-            exceptions = Exception
-
-        try:
-            yield
-        except exceptions:  # type: ignore
-            self.inc()
-            raise
+        pass
 
     def __call__(
         self,
@@ -348,15 +309,13 @@ class Counter(_Metric):
 
             @functools.wraps(func)
             async def wrapper(*args, **kwargs):  # type: ignore
-                with self.count_exceptions(exceptions):
-                    return await func(*args, **kwargs)
+                pass
 
         else:
 
             @functools.wraps(func)
             def wrapper(*args, **kwargs):  # type: ignore
-                with self.count_exceptions(exceptions):
-                    return func(*args, **kwargs)
+                pass
 
         return wrapper
 
@@ -384,33 +343,24 @@ class Gauge(_Metric):
         Decrements the value by the given amount.
         By default it will be 1.
         """
-        self._raise_if_cannot_observe()
-        assert self._metric_value_backend is not None
-        self._metric_value_backend.dec(value)
+        pass
 
     def set(self, value: float) -> None:
         """
         Set the value to the given amount.
         """
-        self._raise_if_cannot_observe()
-        assert self._metric_value_backend is not None
-        self._metric_value_backend.set(value)
+        pass
 
     def set_to_current_time(self) -> None:
         """Set the value to the current unix timestamp."""
-        self._raise_if_cannot_observe()
-        assert self._metric_value_backend is not None
-        self._metric_value_backend.set(time.time())
+        pass
 
     @contextmanager
     def track_inprogress(self) -> Generator[None, None, None]:
         """
         Will increase the gauge value when entered and decrease it when exited.
         """
-        self._raise_if_cannot_observe()
-        self.inc()
-        yield
-        self.dec()
+        pass
 
     def __call__(self, func: Optional[Callable] = None, track_inprogress: bool = False) -> Callable:
         """
@@ -427,23 +377,13 @@ class Gauge(_Metric):
 
             @functools.wraps(func)
             async def wrapper(*args, **kwargs):  # type: ignore
-                if track_inprogress:
-                    with self.track_inprogress():
-                        return await func(*args, **kwargs)
-                else:
-                    with self.time():
-                        return await func(*args, **kwargs)
+                pass
 
         else:
 
             @functools.wraps(func)
             def wrapper(*args, **kwargs):  # type: ignore
-                if track_inprogress:
-                    with self.track_inprogress():
-                        return func(*args, **kwargs)
-                else:
-                    with self.time():
-                        return func(*args, **kwargs)
+                pass
 
         return wrapper
 
@@ -452,10 +392,7 @@ class Gauge(_Metric):
         """
         Times the duration inside of it and sets the value.
         """
-        self._raise_if_cannot_observe()
-        start = time.perf_counter()
-        yield
-        self.set(time.perf_counter() - start)
+        pass
 
     def collect(self) -> Iterable[Sample]:
         self._raise_if_cannot_observe()
@@ -538,26 +475,14 @@ class Histogram(_Metric):
         Value can be negative, in that case the rate function will be less useful so
         it's better to consider using two histograms for positive and negative values.
         """
-        self._raise_if_cannot_observe()
-        assert self._sum is not None
-        self._sum.inc(value)
-
-        for i, bound in enumerate(self._upper_bounds):
-            if value <= bound:
-                self._buckets[i].inc(1)
-
-        assert self._count is not None
-        self._count.inc(1)
+        pass
 
     @contextmanager
     def time(self) -> Generator[None, None, None]:
         """
         Times the duration inside of it and sets the value.
         """
-        self._raise_if_cannot_observe()
-        start = time.perf_counter()
-        yield
-        self.observe(time.perf_counter() - start)
+        pass
 
     def __call__(self, func: Callable) -> Callable:
         """
@@ -568,15 +493,13 @@ class Histogram(_Metric):
 
             @functools.wraps(func)
             async def wrapper(*args, **kwargs):  # type: ignore
-                with self.time():
-                    return await func(*args, **kwargs)
+                pass
 
         else:
 
             @functools.wraps(func)
             def wrapper(*args, **kwargs):  # type: ignore
-                with self.time():
-                    return func(*args, **kwargs)
+                pass
 
         return wrapper
 
@@ -632,21 +555,14 @@ class Summary(_Metric):
         Observe the given value.
         Value can be negative, in that case prometheus might not detect counter resets.
         """
-        self._raise_if_cannot_observe()
-        assert self._sum is not None
-        assert self._count is not None
-        self._sum.inc(value)
-        self._count.inc(1)
+        pass
 
     @contextmanager
     def time(self) -> Generator[None, None, None]:
         """
         Times the duration inside of it and sets the value.
         """
-        self._raise_if_cannot_observe()
-        start = time.perf_counter()
-        yield
-        self.observe(time.perf_counter() - start)
+        pass
 
     def __call__(self, func: Callable) -> Callable:
         """
@@ -657,15 +573,13 @@ class Summary(_Metric):
 
             @functools.wraps(func)
             async def wrapper(*args, **kwargs):  # type: ignore
-                with self.time():
-                    return await func(*args, **kwargs)
+                pass
 
         else:
 
             @functools.wraps(func)
             def wrapper(*args, **kwargs):  # type: ignore
-                with self.time():
-                    return func(*args, **kwargs)
+                pass
 
         return wrapper
 

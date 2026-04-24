@@ -86,17 +86,7 @@ class MultiProcessRedisBackend:
         `incrbyfloat` & `hincrbyfloat` are used so if for any reason multiple clients try to
         initialize the same key, it will be idempotent.
         """
-        assert self.CONNECTION_POOL is not None
-
-        if self._labels_hash and not self.CONNECTION_POOL.hexists(
-            self._key_name, self._labels_hash
-        ):
-            self.CONNECTION_POOL.hincrbyfloat(self._key_name, self._labels_hash, 0.0)
-
-        elif not self._labels_hash and not self.CONNECTION_POOL.exists(self._key_name):
-            self.CONNECTION_POOL.incrbyfloat(self._key_name, 0.0)
-
-        self.CONNECTION_POOL.expire(self._key_name, self.EXPIRE_KEY_TIME)
+        pass
 
     @classmethod
     def _generate_samples(cls, registry: "Registry") -> Dict["Collector", List["Sample"]]:
@@ -254,22 +244,10 @@ class MultiProcessRedisBackend:
         self.CONNECTION_POOL.expire(self._key_name, self.EXPIRE_KEY_TIME)
 
     def dec(self, value: float) -> None:
-        assert self.CONNECTION_POOL is not None
-        if self._labels_hash:
-            self.CONNECTION_POOL.hincrbyfloat(self._key_name, self._labels_hash, -value)
-        else:
-            self.CONNECTION_POOL.incrbyfloat(self._key_name, -value)
-
-        self.CONNECTION_POOL.expire(self._key_name, self.EXPIRE_KEY_TIME)
+        pass
 
     def set(self, value: float) -> None:
-        assert self.CONNECTION_POOL is not None
-        if self._labels_hash:
-            self.CONNECTION_POOL.hset(self._key_name, self._labels_hash, value)
-        else:
-            self.CONNECTION_POOL.set(self._key_name, value)
-
-        self.CONNECTION_POOL.expire(self._key_name, self.EXPIRE_KEY_TIME)
+        pass
 
     def get(self) -> float:
         """

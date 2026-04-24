@@ -92,17 +92,4 @@ def generate_from_collector(
 
 def make_wsgi_app(registry: Registry = REGISTRY) -> Callable:
     """Create a WSGI app which serves the metrics from a registry."""
-
-    def prometheus_app(environ, start_response):  # type: ignore
-        status = "200 OK"
-        if environ["PATH_INFO"] == "/favicon.ico":
-            # Serve empty response for browsers
-            headers = [("", "")]
-            output = ""
-        else:
-            output = generate_metrics(registry)
-            headers = [("Content-Type", PROMETHEUS_CONTENT_TYPE)]
-        start_response(status, headers)
-        return [output.encode()]
-
-    return prometheus_app
+    pass

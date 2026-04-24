@@ -124,12 +124,10 @@ class SingleProcessBackend:
             self._value += value
 
     def dec(self, value: float) -> None:
-        with self._lock:
-            self._value -= value
+        pass
 
     def set(self, value: float) -> None:
-        with self._lock:
-            self._value = value
+        pass
 
     def get(self) -> float:
         with self._lock:

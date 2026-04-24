@@ -128,10 +128,10 @@ class HistogramAdapter:
             )
 
     def observe(self, amount: float) -> None:
-        self._pytheus_metric.observe(amount)  # type: ignore
+        pass
 
     def time(self) -> DecoratorContextManagerAdapter:
-        return DecoratorContextManagerAdapter(self._pytheus_metric, "time")
+        pass
 
     def labels(self, *labelvalues: Any, **labelkwargs: Any) -> "HistogramAdapter":
         new_pytheus_metric = _get_pytheus_metric_from_labels(
@@ -181,7 +181,7 @@ class CounterAdapter:
     def count_exceptions(
         self, exception: Union[Type[BaseException], Tuple[Type[BaseException], ...]] = Exception
     ) -> DecoratorContextManagerAdapter:
-        return DecoratorContextManagerAdapter(self._pytheus_metric, "count_exceptions", exception)
+        pass
 
     def labels(self, *labelvalues: Any, **labelkwargs: Any) -> "CounterAdapter":
         new_pytheus_metric = _get_pytheus_metric_from_labels(
@@ -230,19 +230,19 @@ class GaugeAdapter:
         self._pytheus_metric.inc(amount)  # type: ignore
 
     def dec(self, amount: float = 1) -> None:
-        self._pytheus_metric.dec(amount)  # type: ignore
+        pass
 
     def set(self, amount: float) -> None:
-        self._pytheus_metric.set(amount)  # type: ignore
+        pass
 
     def set_to_current_time(self) -> None:
-        self.set(time.time())
+        pass
 
     def track_inprogress(self) -> DecoratorContextManagerAdapter:
-        return DecoratorContextManagerAdapter(self._pytheus_metric, "track_inprogress")
+        pass
 
     def time(self) -> DecoratorContextManagerAdapter:
-        return DecoratorContextManagerAdapter(self._pytheus_metric, "time")
+        pass
 
     def labels(self, *labelvalues: Any, **labelkwargs: Any) -> "GaugeAdapter":
         new_pytheus_metric = _get_pytheus_metric_from_labels(
@@ -287,10 +287,10 @@ class SummaryAdapter:
             )
 
     def observe(self, amount: float) -> None:
-        self._pytheus_metric.observe(amount)  # type: ignore
+        pass
 
     def time(self) -> DecoratorContextManagerAdapter:
-        return DecoratorContextManagerAdapter(self._pytheus_metric, "time")
+        pass
 
     def labels(self, *labelvalues: Any, **labelkwargs: Any) -> "SummaryAdapter":
         new_pytheus_metric = _get_pytheus_metric_from_labels(
